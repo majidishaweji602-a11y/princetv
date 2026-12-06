@@ -53,7 +53,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
   const removeProgress = useCallback((id: string) => setProgress((c) => c.filter((x) => x.dramaId !== id)), []);
   const getProgress = useCallback((id: string) => progress.find((p) => p.dramaId === id), [progress]);
-  const isHidden = useCallback((type: string, id: string) => config.hidden.includes(`${type}:${id}`), [config]);
+  // Locally bundled custom channels must remain visible even if a stale admin hide-list contains them.
+  const isHidden = useCallback((type: string, id: string) => !id.startsWith('custom.') && config.hidden.includes(`${type}:${id}`), [config]);
 
   const value = useMemo(() => ({
     theme, toggleTheme, favs, isFav, toggleFav, history, addHistory, removeHistory, clearHistory,
