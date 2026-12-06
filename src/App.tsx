@@ -21,7 +21,7 @@ function Maintenance() {
   return (
     <div className="page grid min-h-[50vh] place-items-center text-center">
       <div><div className="text-5xl">🛠️</div><h1 className="mt-3 text-2xl font-extrabold">We&apos;ll be right back</h1>
-        <p className="mt-1 text-muted">STARR FLIX is undergoing scheduled maintenance.</p></div>
+        <p className="mt-1 text-muted">PrinceTV is undergoing scheduled maintenance.</p></div>
     </div>
   );
 }
