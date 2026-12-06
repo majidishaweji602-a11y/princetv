@@ -14,15 +14,15 @@ permissions:
 
 jobs:
   build:
-    name: Check PrinceTV Build
+    name: Build and Package PrinceTV
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -32,3 +32,12 @@ jobs:
 
       - name: Build PrinceTV
         run: npm run build
+
+      - name: Upload PrinceTV build ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: princetv-build
+          path: dist/
+          if-no-files-found: error
+          compression-level: 9
+          retention-days: 14
