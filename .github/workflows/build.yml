@@ -64,6 +64,9 @@ jobs:
           console.log('All channel logos and stream URLs passed validation.');
           NODE
 
+      - name: Test HLS playback against a fake local server
+        run: node scripts/test-hls-mock.mjs
+
       - name: Build web application
         run: npm run build
 
