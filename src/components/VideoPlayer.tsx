@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import { Capacitor } from '@capacitor/core';
 import { VideoPlayer as NativeVideoPlayer } from '@capgo/capacitor-video-player';
-import { shouldUseNativeAndroidPlayer } from '../lib/mediaRouting';
+import { isMpegTsStream, shouldUseNativeAndroidPlayer } from '../lib/mediaRouting';
 import { AlertTriangle, Loader2, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { reportError } from '../lib/report';
 
