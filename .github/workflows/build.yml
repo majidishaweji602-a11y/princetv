@@ -52,7 +52,7 @@ jobs:
               throw new Error('Invalid channel entry: ' + (channel.name || channel.id || 'unknown'));
             }
             for (const stream of channel.streams) {
-              if (!/^https?:\\/\\//i.test(stream.url || '')) throw new Error('Invalid stream URL for ' + channel.name);
+              if (!(String(stream.url || '').startsWith('http://') || String(stream.url || '').startsWith('https://'))) throw new Error('Invalid stream URL for ' + channel.name);
             }
             const logo = channel.logo || channel.image;
             if (logo?.startsWith('/') && !fs.existsSync('public' + logo)) missing.push(channel.name + ' -> ' + logo);
