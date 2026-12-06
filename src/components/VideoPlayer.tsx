@@ -100,12 +100,25 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
         fragLoadingRetryDelay: 1000,
       });
       hlsRef.current = hls;
+      hls.on(Hls.Events.MEDIA_ATTACHED, () => console.info('[PrinceTV:HLS] media attached'));
+      hls.on(Hls.Events.MANIFEST_LOADING, () => console.info('[PrinceTV:HLS] loading manifest', new URL(src.url).origin));
       hls.loadSource(src.url);
       hls.attachMedia(v);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => { if (autoPlay) v.play().catch(() => setPlaying(false)); });
+      hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
+        console.info('[PrinceTV:HLS] manifest parsed', { levels: data.levels.length, live: data.levels.some((level) => level.details?.live) });
+        retries.current = 0;
+        if (autoPlay) v.play().catch((err) => {
+          console.warn('[PrinceTV:PLAY] autoplay blocked', err);
+          setPlaying(false);
+        });
+      });
       hls.on(Hls.Events.ERROR, (_e, data) => {
+        console.warn('[PrinceTV:HLS] error', {
+          type: data.type, details: data.details, fatal: data.fatal,
+          status: data.response?.code, reason: data.reason,
+        });
+        reportError(`HLS ${data.type}/${data.details}; fatal=${data.fatal}; status=${data.response?.code ?? 'n/a'}`, 'player-hls');
         if (!data.fatal) {
-          // Recover from a non-fatal buffer stall without tearing down playback.
           if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR && retries.current < 3) {
             retries.current++;
             hls?.startLoad();
@@ -122,11 +135,23 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
           hls?.recoverMediaError();
           return;
         }
-        advance(data.type === Hls.ErrorTypes.NETWORK_ERROR ? 'The stream is offline, blocked by CORS, or unreachable' : 'The stream could not be decoded');
+        advance(data.type === Hls.ErrorTypes.NETWORK_ERROR
+          ? `HLS network error (${data.details}, HTTP ${data.response?.code ?? 'unknown'}). Check stream availability and CORS.`
+          : `HLS media/decode error (${data.details}). The stream codec may not be supported.`);
       });
+    } else if (isHls && v.canPlayType('application/vnd.apple.mpegurl')) {
+      console.info('[PrinceTV:HLS] using native HLS playback');
+      v.src = src.url;
+      if (autoPlay) v.play().catch((err) => { console.warn('[PrinceTV:PLAY] native HLS play failed', err); setPlaying(false); });
+    } else if (isHls) {
+      const reason = 'This Android WebView cannot play HLS: MediaSource (hls.js) and native HLS are both unavailable.';
+      console.error('[PrinceTV:HLS] unsupported playback engine');
+      reportError(reason, 'player-hls');
+      setError(reason);
+      setLoading(false);
     } else {
-      v.src = src.url; // native HLS (Safari/iOS) or direct mp4
-      if (autoPlay) v.play().catch(() => setPlaying(false));
+      v.src = src.url;
+      if (autoPlay) v.play().catch((err) => { console.warn('[PrinceTV:PLAY] play failed', err); setPlaying(false); });
     }
     return () => { hls?.destroy(); hlsRef.current = null; v.pause(); v.removeAttribute('src'); v.load(); };
   }, [idx, attempt, key, live, autoPlay, advance]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -179,7 +204,7 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
         onTimeUpdate={() => { const v = vid.current!; setTime(v.currentTime); lastProgress.current = v.currentTime; lastProgressAt.current = Date.now(); if (!live) onTime?.(v.currentTime, v.duration); }}
         onVolumeChange={() => { const v = vid.current!; setMuted(v.muted); setVolume(v.volume); }}
         onEnded={() => onEnded?.()}
-        onError={() => { if (!hlsRef.current && sources[idx]) advance('The video could not be loaded'); }}
+        onError={() => { const v = vid.current; const mediaError = v?.error; const detail = mediaError ? `media code ${mediaError.code}: ${mediaError.message || 'unknown'}` : 'unknown media error'; console.error('[PrinceTV:VIDEO] playback error', detail); reportError(detail, 'player-video'); if (!hlsRef.current && sources[idx]) advance(`The video could not be loaded (${detail})`); }}
       />
 
       {loading && !error && <div className="pointer-events-none absolute inset-0 grid place-items-center"><Loader2 className="animate-spin text-white/90" size={40} /></div>}
