@@ -1,0 +1,124 @@
+name: PrinceTV Channel URL Check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/data/custom-channels.json"
+      - ".github/workflows/channel-url-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check-channel-urls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check channel stream URLs
+        id: check
+        run: |
+          python3 <<'PY'
+          import concurrent.futures
+          import ipaddress
+          import json
+          import socket
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+
+          source = Path("src/data/custom-channels.json")
+          channels = json.loads(source.read_text(encoding="utf-8"))
+          jobs = []
+          for channel in channels:
+              for stream in channel.get("streams", []):
+                  url = stream.get("url", "")
+                  jobs.append((channel.get("name", "Unknown"), url))
+
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  parsed = urllib.parse.urlparse(newurl)
+                  if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                      raise urllib.error.URLError("Blocked unsafe redirect")
+                  for info in socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80)):
+                      ip = ipaddress.ip_address(info[4][0])
+                      if not ip.is_global:
+                          raise urllib.error.URLError("Redirect resolved to non-public address")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          opener = urllib.request.build_opener(SafeRedirect())
+
+          def check(item):
+              name, url = item
+              try:
+                  parsed = urllib.parse.urlparse(url)
+                  if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                      return name, url, "INVALID URL", "Only public HTTP(S) URLs are supported", ""
+                  # Do not probe private/reserved network destinations.
+                  addresses = socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80))
+                  if not addresses or any(not ipaddress.ip_address(x[4][0]).is_global for x in addresses):
+                      return name, url, "BLOCKED", "Host resolves to a non-public IP", ""
+                  req = urllib.request.Request(url, headers={
+                      "User-Agent": "PrinceTV-Channel-Checker/1.0",
+                      "Range": "bytes=0-4095",
+                      "Accept": "*/*",
+                  })
+                  with opener.open(req, timeout=12) as response:
+                      body = response.read(4096)
+                      status = response.status
+                      ctype = response.headers.get("Content-Type", "")
+                      sample = body.lstrip()
+                      if b"#EXTM3U" in sample[:1024] or "mpegurl" in ctype.lower():
+                          kind = "HLS playlist"
+                      elif "video/mp2t" in ctype.lower() or parsed.query.lower().find("extension=ts") >= 0:
+                          kind = "TS/media endpoint"
+                      elif "mp4" in ctype.lower():
+                          kind = "MP4/media endpoint"
+                      else:
+                          kind = ctype or "Unknown content"
+                      verdict = "OK" if 200 <= status < 300 else "HTTP ERROR"
+                      return name, url, verdict, f"HTTP {status}; {kind}", response.geturl()
+              except urllib.error.HTTPError as e:
+                  return name, url, "HTTP ERROR", f"HTTP {e.code}", ""
+              except Exception as e:
+                  return name, url, "FAILED", f"{type(e).__name__}: {str(e)[:180]}", ""
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+              results = list(pool.map(check, jobs))
+
+          def safe_url(url):
+              p = urllib.parse.urlparse(url)
+              return f"{p.scheme}://{p.netloc}{p.path}"  # omit query strings/tokens from report
+
+          lines = [
+              "# PrinceTV channel URL check",
+              "",
+              f"- Channels: {len(channels)}",
+              f"- Stream URLs: {len(jobs)}",
+              "- Note: HTTP reachability does not guarantee playback in the Android app.",
+              "- Query strings and access tokens are intentionally hidden.",
+              "",
+              "| Channel | URL (credentials hidden) | Result | Details |",
+              "|---|---|---|---|",
+          ]
+          for name, url, verdict, details, final_url in results:
+              lines.append(f"| {name.replace('|','/')} | {safe_url(url)} | **{verdict}** | {details.replace('|','/')} |")
+          report = "\n".join(lines) + "\n"
+          Path("channel-url-report.md").write_text(report, encoding="utf-8")
+          print(report)
+          ok = sum(1 for r in results if r[2] == "OK")
+          print(f"\nSummary: {ok}/{len(results)} URLs returned HTTP success.")
+          PY
+
+      - name: Upload channel URL report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrinceTV-Channel-URL-Report
+          path: channel-url-report.md
+          if-no-files-found: warn
+          retention-days: 14
