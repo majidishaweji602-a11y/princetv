@@ -70,13 +70,22 @@ let liveMemo: { t: number; p: Promise<LiveChannel[]> } | null = null;
 export function getLiveChannels(force = false): Promise<LiveChannel[]> {
   if (!force && liveMemo && Date.now() - liveMemo.t < 5 * 60 * 1000) return liveMemo.p;
   const p = (async () => {
-    const [channels, streams, countries, blocklist] = await Promise.all([
-      // Keep locally configured channels visible even if the remote IPTV catalogue is unavailable.
+    // Never hold the local channel list hostage to a slow remote IPTV catalogue.
+    // If the catalogue is still loading after 1.8s, show local channels immediately.
+    const remote = Promise.all([
       getChannels(force).catch(() => [] as Channel[]),
       getStreams(force).catch(() => [] as Stream[]),
       getCountries(force).catch(() => [] as Country[]),
       getBlocklist(force).catch(() => [] as BlockItem[]),
     ]);
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const [channels, streams, countries, blocklist] = await Promise.race([
+      remote,
+      new Promise<[Channel[], Stream[], Country[], BlockItem[]]>((resolve) => {
+        timeoutId = setTimeout(() => resolve([[], [], [], []]), 1800);
+      }),
+    ]);
+    if (timeoutId) clearTimeout(timeoutId);
     const blocked = new Set(blocklist.map((b) => b.channel).filter(Boolean) as string[]);
     const langByCountry = new Map(countries.map((c) => [c.code, c.languages ?? []]));
     const byChannel = new Map<string, Stream[]>();
