@@ -71,7 +71,10 @@ export function getLiveChannels(force = false): Promise<LiveChannel[]> {
   if (!force && liveMemo && Date.now() - liveMemo.t < 5 * 60 * 1000) return liveMemo.p;
   const p = (async () => {
     const [channels, streams, countries, blocklist] = await Promise.all([
-      getChannels(force), getStreams(force), getCountries(force).catch(() => [] as Country[]),
+      // Keep locally configured channels visible even if the remote IPTV catalogue is unavailable.
+      getChannels(force).catch(() => [] as Channel[]),
+      getStreams(force).catch(() => [] as Stream[]),
+      getCountries(force).catch(() => [] as Country[]),
       getBlocklist(force).catch(() => [] as BlockItem[]),
     ]);
     const blocked = new Set(blocklist.map((b) => b.channel).filter(Boolean) as string[]);
