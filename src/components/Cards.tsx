@@ -45,20 +45,30 @@ export function DramaCard({ d, className = 'w-36 sm:w-44' }: { d: Drama; classNa
 export function ChannelCard({ c, countries, to, className = '' }: { c: LiveChannel; countries?: Country[]; to?: string; className?: string }) {
   const flag = countries?.find((x) => x.code === c.country)?.flag;
   const cat = c.categories?.[0];
+  const logoSrc = c.logo || c.image;
+
   return (
     <Link to={to ?? `/live?channel=${encodeURIComponent(c.id)}`} className={`group block shrink-0 snap-start overflow-hidden rounded-2xl border border-line/70 bg-surface transition hover:border-brand/70 ${className}`}>
-      <div className={`relative aspect-[3/2] overflow-hidden ${c.image ? 'bg-bg' : 'flex items-center justify-center bg-gradient-to-br from-line/40 to-bg p-5'}`}>
-        {c.image ? (
-          <img src={c.image} alt={c.name} loading="lazy" referrerPolicy="no-referrer"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        ) : c.logo ? (
-          <img src={c.logo} alt={c.name} loading="lazy" referrerPolicy="no-referrer"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="max-h-full max-w-full object-contain transition duration-500 group-hover:scale-105" />
-        ) : <span className="text-4xl">📺</span>}
+      <div className="relative flex aspect-[3/2] items-center justify-center overflow-hidden bg-bg p-4">
+        {logoSrc ? (
+          <img
+            src={logoSrc}
+            alt={`${c.name} logo`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+              const fallback = e.currentTarget.parentElement?.querySelector('[data-logo-fallback]');
+              if (fallback instanceof HTMLElement) fallback.style.display = 'flex';
+            }}
+            className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+          />
+        ) : null}
+        <div data-logo-fallback="true" style={{ display: logoSrc ? 'none' : 'flex' }} className="absolute inset-0 items-center justify-center bg-gradient-to-br from-brand/20 to-brand2/20 p-3 text-center">
+          <span className="text-2xl font-black tracking-wide text-white">{c.name}</span>
+        </div>
         <span className="absolute right-2 top-2 rounded-lg bg-black/70 px-2 py-1 text-[11px] font-bold tracking-wide text-red-500">LIVE</span>
-        <FavButton type="channel" id={c.id} title={c.name} image={c.image ?? c.logo ?? undefined} sub={c.country} className="absolute bottom-2 left-2" />
+        <FavButton type="channel" id={c.id} title={c.name} image={logoSrc ?? undefined} sub={c.country} className="absolute bottom-2 left-2" />
       </div>
       <div className="px-3.5 py-3">
         <div className="truncate text-base font-bold">{c.name}</div>
