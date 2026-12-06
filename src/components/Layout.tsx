@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Crown, Home, Tv, Clapperboard, Film, Star, History, Settings, Info, Search, RefreshCw, Menu, X } from 'lucide-react';
 import { useStore } from '../context/Store';
-import { Footer } from './PrinceFooter';
 
 const items = [
   { to: '/', label: 'Home', icon: Home },
@@ -43,6 +42,10 @@ function Header() {
 
 function BottomNav() {
   return <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-violet-500/30 bg-[#09051b]/95 px-1 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur md:hidden">{items.slice(0,5).map(({to,label,icon:Icon})=><NavLink key={to} to={to} end={to==='/'} className={({isActive})=>`flex flex-col items-center gap-1 py-2 text-[11px] font-semibold ${isActive?'text-violet-400':'text-slate-400'}`}><Icon size={22}/>{label}</NavLink>)}</nav>;
+}
+
+function Footer() {
+  return <footer className="border-t border-violet-500/20 px-6 py-6 text-center text-xs text-slate-500">© {new Date().getFullYear()} PrinceTV. Watch Live • Anytime • Anywhere.</footer>;
 }
 
 export function Layout({children}:{children:ReactNode}) {
