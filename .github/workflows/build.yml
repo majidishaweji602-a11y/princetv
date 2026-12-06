@@ -1,4 +1,4 @@
-name: PrinceTV Android APK
+name: PrinceTV Android APK Build
 
 on:
   push:
@@ -12,11 +12,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: princetv-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
-    name: Build PrinceTV Android APK
+    name: Build and verify PrinceTV APK
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -25,17 +28,44 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Build web app
+      - name: Validate Tanzania channel catalogue and logos
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const channels = JSON.parse(fs.readFileSync('src/data/custom-channels.json', 'utf8'));
+          const missing = [];
+          for (const channel of channels) {
+            if (!channel.id || !channel.name || !Array.isArray(channel.streams) || !channel.streams.length) {
+              throw new Error('Invalid channel entry: ' + (channel.name || channel.id || 'unknown'));
+            }
+            for (const stream of channel.streams) {
+              if (!/^https?:\\/\\//i.test(stream.url || '')) throw new Error('Invalid stream URL for ' + channel.name);
+            }
+            const logo = channel.logo || channel.image;
+            if (logo?.startsWith('/') && !fs.existsSync('public' + logo)) missing.push(channel.name + ' -> ' + logo);
+          }
+          if (missing.length) throw new Error('Missing channel logo files:\\n' + missing.join('\\n'));
+          const tz = channels.filter(channel => channel.country === 'TZ');
+          console.log('Total local channels:', channels.length);
+          console.log('Tanzania channels:', tz.length);
+          console.log('Tanzania lineup:', tz.map(channel => channel.name).join(', '));
+          console.log('All channel logos and stream URLs passed validation.');
+          NODE
+
+      - name: Build web application
         run: npm run build
 
       - name: Generate Android project
@@ -44,24 +74,67 @@ jobs:
       - name: Sync app assets
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build debug APK (full Gradle logs)
+        shell: bash
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
+
+      - name: Prepare APK and print build report
+        id: apk-report
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          OUT="artifacts/PrinceTV-debug-${GITHUB_RUN_NUMBER}.apk"
+          cp "$APK" "$OUT"
+          SIZE=$(du -h "$OUT" | cut -f1)
+          HASH=$(sha256sum "$OUT" | cut -d' ' -f1)
+          echo "apk_name=$(basename "$OUT")" >> "$GITHUB_OUTPUT"
+          echo "apk_size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "apk_sha=$HASH" >> "$GITHUB_OUTPUT"
+          {
+            echo "## PrinceTV APK build"
+            echo ""
+            echo "- **Result:** Success"
+            echo "- **Build number:** ${GITHUB_RUN_NUMBER}"
+            echo "- **APK:** $(basename "$OUT")"
+            echo "- **Size:** $SIZE"
+            echo "- **SHA-256:** `$HASH`"
+            echo "- **Tanzania channels:** validated in the previous step"
+            echo ""
+            echo "Download the APK from this run's **Artifacts** section."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "APK created: $OUT"
+          echo "APK size: $SIZE"
+          echo "APK SHA-256: $HASH"
 
       - name: Upload PrinceTV APK
         uses: actions/upload-artifact@v7
         with:
-          name: PrinceTV-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: PrinceTV-APK-${{ github.run_number }}
+          path: artifacts/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload web build
         uses: actions/upload-artifact@v7
         with:
-          name: princetv-web-build
+          name: PrinceTV-Web-Build-${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Write failure report
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## PrinceTV build failed"
+            echo ""
+            echo "The workflow failed. Open the failed step above to view the full npm or Gradle error log."
+            echo "Gradle runs with --stacktrace --console=plain to make diagnostics visible."
+          } >> "$GITHUB_STEP_SUMMARY"
