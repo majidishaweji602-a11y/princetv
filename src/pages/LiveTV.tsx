@@ -104,6 +104,11 @@ export default function LiveTV() {
       <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <button className={`chip ${!cat ? 'chip-on' : ''}`} onClick={() => setCat('')}>All</button>
         {Object.entries(CATEGORY_ICONS).map(([id, c]) => <button key={id} className={`chip ${cat === id ? 'chip-on' : ''}`} onClick={() => setCat(id)}>{c.icon} {c.label}</button>)}
+        <button
+          className={`chip ${country === 'TZ' ? 'chip-on' : ''}`}
+          onClick={() => { setQ(''); setLang(''); setCat(''); setCountry(country === 'TZ' ? '' : 'TZ'); }}
+          aria-label="Show Tanzania channels"
+        >🇹🇿 Tanzania</button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
