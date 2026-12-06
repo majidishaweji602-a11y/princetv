@@ -371,5 +371,117 @@
         "title": "Main stream"
       }
     ]
+  },
+  {
+    "id": "custom.tbc-1",
+    "name": "TBC 1",
+    "image": "/channel-logos/tbc-1.svg",
+    "logo": "/channel-logos/tbc-1.svg",
+    "featured": true,
+    "country": "TZ",
+    "categories": [
+      "news"
+    ],
+    "epgNames": [
+      "TBC 1",
+      "TBC1"
+    ],
+    "website": "https://tbc.go.tz/",
+    "streams": [
+      {
+        "url": "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
+        "title": "Main stream"
+      },
+      {
+        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8",
+        "title": "HD stream"
+      }
+    ]
+  },
+  {
+    "id": "custom.ibn-tv",
+    "name": "IBN TV",
+    "image": "/channel-logos/ibn-tv.svg",
+    "logo": "/channel-logos/ibn-tv.svg",
+    "featured": false,
+    "country": "TZ",
+    "categories": [
+      "religion"
+    ],
+    "epgNames": [
+      "IBN TV"
+    ],
+    "streams": [
+      {
+        "url": "http://138.68.138.119:8080/live/5a8993709ea19/index.m3u8",
+        "title": "Main stream"
+      }
+    ]
+  },
+  {
+    "id": "custom.ibn-tv-africa",
+    "name": "IBN TV Africa",
+    "image": "/channel-logos/ibn-tv-africa.svg",
+    "logo": "/channel-logos/ibn-tv-africa.svg",
+    "featured": false,
+    "country": "TZ",
+    "categories": [
+      "religion"
+    ],
+    "epgNames": [
+      "IBN TV Africa"
+    ],
+    "streams": [
+      {
+        "url": "http://68.183.41.209:8080/live/5d9a537c64b9c/index.m3u8",
+        "title": "Main stream"
+      }
+    ]
+  },
+  {
+    "id": "custom.mahaasin-tv",
+    "name": "Mahaasin TV",
+    "image": "/channel-logos/mahaasin-tv.svg",
+    "logo": "/channel-logos/mahaasin-tv.svg",
+    "featured": false,
+    "country": "TZ",
+    "categories": [
+      "religion"
+    ],
+    "epgNames": [
+      "Mahaasin TV",
+      "Maahasin TV"
+    ],
+    "streams": [
+      {
+        "url": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
+        "title": "Main stream"
+      }
+    ]
+  },
+  {
+    "id": "custom.tanzania-safari-channel",
+    "name": "Tanzania Safari Channel",
+    "image": "/channel-logos/tanzania-safari-channel.svg",
+    "logo": "/channel-logos/tanzania-safari-channel.svg",
+    "featured": false,
+    "country": "TZ",
+    "categories": [
+      "entertainment"
+    ],
+    "epgNames": [
+      "Tanzania Safari Channel",
+      "Safari Channel"
+    ],
+    "streams": [
+      {
+        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_12bb7dc0590211f1951119e8afeb4224/index.m3u8",
+        "title": "HD stream"
+      },
+      {
+        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8",
+        "title": "SD stream"
+      }
+    ]
   }
 ]
