@@ -142,7 +142,8 @@
         "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_44ed95e05b6d11f18d5d85805abbdd6f/index.m3u8",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.tbc.go.tz/"
   },
   {
     "id": "custom.dodoma-tv",
@@ -162,7 +163,8 @@
         "url": "https://goliveafrica.media:9998/live/625965017ed69/index.m3u8",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://dodomafm.co.tz/dodomatv"
   },
   {
     "id": "custom.fix-fox",
@@ -245,7 +247,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991732&extension=ts&play_token=EdenzOkJJs&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.azam-two",
@@ -266,7 +269,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991731&extension=ts&play_token=rPPd8pg4t8&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.azam-sports-1",
@@ -287,7 +291,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991736&extension=ts&play_token=SvXXfGDYi9&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.azam-sports-2",
@@ -308,7 +313,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991735&extension=ts&play_token=9GWxxHDYNv&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.azam-sports-3",
@@ -329,7 +335,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991734&extension=ts&play_token=3IUruOSZCO&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.azam-sports-4",
@@ -350,7 +357,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991733&extension=ts&play_token=ljTctSetBj&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.sinema-zetu",
@@ -370,7 +378,8 @@
         "url": "http://ffg.gogo8k.me/play/live.php?mac=00:1A:79:CC:C6:DC&stream=1991670&extension=ts&play_token=P8dQ2f4qGo&sn2=",
         "title": "Main stream"
       }
-    ]
+    ],
+    "website": "https://www.azamtv.co.tz/"
   },
   {
     "id": "custom.tbc-1",
@@ -386,7 +395,7 @@
       "TBC 1",
       "TBC1"
     ],
-    "website": "https://tbc.go.tz/",
+    "website": "https://www.tbc.go.tz/",
     "streams": [
       {
         "url": "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
@@ -482,6 +491,7 @@
         "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8",
         "title": "SD stream"
       }
-    ]
+    ],
+    "website": "https://www.tanzaniasafarichannel.go.tz/watch-live.html"
   }
 ]
