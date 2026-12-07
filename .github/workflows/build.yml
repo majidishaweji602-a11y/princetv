@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/native-mpegts-playback
   pull_request:
     branches:
       - main
