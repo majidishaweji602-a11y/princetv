@@ -223,7 +223,7 @@
     ],
     "streams": [
       {
-        "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8",
+        "url": "http://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8",
         "title": "Main stream"
       }
     ]
@@ -463,7 +463,7 @@
     ],
     "streams": [
       {
-        "url": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
+        "url": "http://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
         "title": "Main stream"
       }
     ]

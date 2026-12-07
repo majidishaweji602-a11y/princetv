@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/native-mpegts-playback
   pull_request:
     branches:
       - main
@@ -14,7 +15,7 @@ permissions:
 
 concurrency:
   group: princetv-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   android:

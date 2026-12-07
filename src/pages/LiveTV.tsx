@@ -115,7 +115,7 @@ export default function LiveTV() {
         <div className="min-w-0 space-y-4">
           {selected ? (
             <>
-              <VideoPlayer live title={selected.name} poster={selected.image ?? selected.logo ?? undefined} autoPlay sources={selected.streams.map((s) => ({ url: s.url, label: s.quality ?? s.title }))} onSourceChange={setSrcIdx} />
+              <VideoPlayer live title={selected.name} poster={selected.image ?? selected.logo ?? undefined} autoPlay sources={selected.streams.map((s) => ({ url: s.url, label: s.quality ?? s.title, headers: { ...(s.user_agent ? { 'User-Agent': s.user_agent } : {}), ...(s.referrer ? { Referer: s.referrer } : {}) } }))} onSourceChange={setSrcIdx} />
               <div className="card p-4">
                 <div className="flex items-start gap-3">
                   <ChannelLogo c={selected} size={52} />

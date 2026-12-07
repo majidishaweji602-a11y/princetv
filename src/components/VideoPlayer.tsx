@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
+import { Capacitor } from '@capacitor/core';
+import { VideoPlayer as NativeVideoPlayer } from '@capgo/capacitor-video-player';
+import { isMpegTsStream, shouldUseNativeAndroidPlayer } from '../lib/mediaRouting';
 import { AlertTriangle, Loader2, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { reportError } from '../lib/report';
 
-export interface Source { url: string; label?: string }
+export interface Source { url: string; label?: string; headers?: Record<string, string> }
 interface Props {
   sources: Source[];
   title: string;
@@ -46,6 +49,7 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
   const [speed, setSpeed] = useState(1);
   const [fs, setFs] = useState(false);
   const [show, setShow] = useState(true);
+  const [nativeMode, setNativeMode] = useState(false);
   const pipOk = typeof document !== 'undefined' && 'pictureInPictureEnabled' in document && document.pictureInPictureEnabled;
 
   const key = sources.map((s) => s.url).join('|');
@@ -69,6 +73,51 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
     if (!v) return;
     setError(null); setLoading(true);
     if (!src) { setError('No playable stream was provided for this item.'); setLoading(false); return; }
+    const platform = Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web';
+    if (shouldUseNativeAndroidPlayer(src.url, platform)) {
+      let cancelled = false;
+      setNativeMode(true);
+      setLoading(true);
+      NativeVideoPlayer.initPlayer({
+        mode: 'fullscreen',
+        playerId: 'princetv-live',
+        url: src.url,
+        title,
+        smallTitle: 'LIVE TV',
+        showControls: true,
+        exitOnEnd: false,
+        loopOnEnd: false,
+        pipEnabled: true,
+        bkmodeEnabled: true,
+        chromecast: false,
+        headers: src.headers ?? {},
+      }).then((result) => {
+        if (cancelled) return;
+        if (result.result !== true) {
+          const message = result.message || 'Android native player could not start.';
+          setNativeMode(false);
+          setError(message);
+          setLoading(false);
+          reportError(message, 'player-native');
+        } else {
+          setLoading(false);
+          setError(null);
+          console.info('[PrinceTV:NATIVE] ExoPlayer opened', { format: /(?:[?&]extension=ts(?:&|$)|\\.ts(?:[?#]|$))/i.test(src.url) ? 'MPEG-TS' : 'HTTP stream' });
+        }
+      }).catch((err: unknown) => {
+        if (cancelled) return;
+        const message = err instanceof Error ? err.message : String(err);
+        setNativeMode(false);
+        setError(`Native playback failed: ${message}`);
+        setLoading(false);
+        reportError(message, 'player-native');
+      });
+      return () => {
+        cancelled = true;
+        void NativeVideoPlayer.exitPlayer().catch(() => {});
+      };
+    }
+    setNativeMode(false);
     // HTTPS pages cannot play insecure HTTP media in most browsers. Do not
     // silently proxy arbitrary URLs: that would create an SSRF/open-proxy risk.
     if (location.protocol === 'https:' && src.url.startsWith('http:')) {
@@ -173,7 +222,7 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
     const v = vid.current; if (!v) return;
     try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else await v.requestPictureInPicture(); } catch { /* unsupported */ }
   };
-  const retry = () => { retries.current = 0; setError(null); setIdx(0); setAttempt((a) => a + 1); };
+  const retry = () => { retries.current = 0; setNativeMode(false); setError(null); setIdx(0); setAttempt((a) => a + 1); };
 
   return (
     <div
@@ -188,8 +237,17 @@ export default function VideoPlayer({ sources, title, poster, live, startAt, aut
       }}
       className="group relative aspect-video w-full overflow-hidden rounded-2xl bg-black outline-none ring-1 ring-line/60 focus-visible:ring-brand"
     >
+      {nativeMode && (
+        <div className="absolute inset-0 z-10 grid place-items-center bg-black p-5 text-center text-white">
+          <div className="max-w-sm">
+            <div className="text-lg font-semibold">Android native player</div>
+            <p className="mt-2 text-sm text-white/70">This stream is handled by ExoPlayer. If you closed the player, tap below to open it again.</p>
+            <button className="btn-primary mt-4" onClick={retry}><Play size={16} /> Open player</button>
+          </div>
+        </div>
+      )}
       <video
-        ref={vid} poster={poster} playsInline className="h-full w-full bg-black"
+        ref={vid} poster={poster} playsInline className={`${nativeMode ? 'hidden' : 'h-full w-full bg-black'}`} 
         onClick={toggle}
         onPlay={() => { setPlaying(true); poke(); }}
         onPause={() => { setPlaying(false); setShow(true); }}
