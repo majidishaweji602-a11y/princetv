@@ -139,7 +139,7 @@
     ],
     "streams": [
       {
-        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_44ed95e05b6d11f18d5d85805abbdd6f/index.m3u8",
+        "url": "http://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_44ed95e05b6d11f18d5d85805abbdd6f/index.m3u8",
         "title": "Main stream"
       }
     ],
@@ -160,7 +160,7 @@
     ],
     "streams": [
       {
-        "url": "https://goliveafrica.media:9998/live/625965017ed69/index.m3u8",
+        "url": "http://goliveafrica.media:9998/live/625965017ed69/index.m3u8",
         "title": "Main stream"
       }
     ],
@@ -223,7 +223,7 @@
     ],
     "streams": [
       {
-        "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8",
+        "url": "http://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8",
         "title": "Main stream"
       }
     ]
@@ -398,11 +398,11 @@
     "website": "https://www.tbc.go.tz/",
     "streams": [
       {
-        "url": "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
+        "url": "http://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
         "title": "Main stream"
       },
       {
-        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8",
+        "url": "http://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8",
         "title": "HD stream"
       }
     ]
@@ -463,7 +463,7 @@
     ],
     "streams": [
       {
-        "url": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
+        "url": "http://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
         "title": "Main stream"
       }
     ]
@@ -484,11 +484,11 @@
     ],
     "streams": [
       {
-        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_12bb7dc0590211f1951119e8afeb4224/index.m3u8",
+        "url": "http://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_12bb7dc0590211f1951119e8afeb4224/index.m3u8",
         "title": "HD stream"
       },
       {
-        "url": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8",
+        "url": "http://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8",
         "title": "SD stream"
       }
     ],
